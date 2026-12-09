@@ -31,7 +31,12 @@ const MyHeader = () => {
 				</NavLink>
 				{isLoggedIn ? (
 					<>
-						<div className="w-15 gap-1 flex flex-row">
+						<div className="w-40 gap-1 flex flex-row">
+							<span>
+								<NavLink className={navLinkClass} to="/add-product">
+									Hirdetés feladása
+								</NavLink>
+							</span>
 							<span>
 								<img
 									className="rounded-full"
@@ -39,7 +44,7 @@ const MyHeader = () => {
 									src={user.photoURL.trim()}
 								/>
 							</span>
-							<span className="text-[8px]">{user.displayName}</span>
+							<span className="text-[10px]">{user.displayName}</span>
 						</div>
 						<button onClick={handleLogout}>
 							<MdLogout />

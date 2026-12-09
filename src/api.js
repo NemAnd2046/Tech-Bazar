@@ -1,4 +1,5 @@
 import {
+	addDoc,
 	collection,
 	doc,
 	getDoc,
@@ -37,6 +38,33 @@ export const saveUser = async (user) => {
 				createdAd: serverTimestamp(),
 			});
 		}
+	} catch (error) {
+		console.log(error);
+	}
+};
+
+export const getConditions = async () => {
+	try {
+		const result = await getDocs(collection(db, "conditions"));
+		if (!result.empty) {
+			const conditionList = result.docs.map((doc) => ({
+				id: doc.id,
+				...doc.data(),
+			}));
+			return conditionList;
+		}
+	} catch (error) {
+		console.log(error);
+	}
+};
+
+export const addProduct = async (product) => {
+	try {
+		const docRef = await addDoc(collection(db, "products"), {
+			...product,
+			createdAt: serverTimestamp(),
+		});
+		return docRef;
 	} catch (error) {
 		console.log(error);
 	}
