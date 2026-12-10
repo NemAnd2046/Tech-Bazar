@@ -9,8 +9,6 @@ const Home = () => {
 		getCategories().then(setCategories);
 	}, []);
 
-	categories && console.log(categories);
-
 	return (
 		<div className="m-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 			{categories &&
