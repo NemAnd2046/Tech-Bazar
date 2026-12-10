@@ -8,6 +8,9 @@ import {
 	setDoc,
 } from "firebase/firestore";
 import { db } from "./firebase";
+import { convertToBase64 } from "./utils/convertToBase64";
+
+export const API_URL = "http://localhost:5000/api";
 
 export const getCategories = async () => {
 	try {

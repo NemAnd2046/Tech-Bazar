@@ -1,19 +1,18 @@
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import React from "react";
-import { useEffect } from "react";
-import { useState } from "react";
-import { createContext } from "react";
+import React, { useEffect, useState, createContext } from "react";
 import { auth } from "../firebase";
 
 export const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
 	const [user, setUser] = useState(null);
+	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
-		const unsubscribe = onAuthStateChanged(auth, (currentUser) =>
-			setUser(currentUser),
-		);
+		const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+			setUser(currentUser);
+			setLoading(false);
+		});
 
 		return () => unsubscribe();
 	}, []);
@@ -23,7 +22,14 @@ export const UserProvider = ({ children }) => {
 	};
 
 	return (
-		<UserContext.Provider value={{ user, logoutUser, isLoggedIn: !!user }}>
+		<UserContext.Provider
+			value={{
+				user,
+				logoutUser,
+				isLoggedIn: !!user,
+				loading,
+			}}
+		>
 			{children}
 		</UserContext.Provider>
 	);

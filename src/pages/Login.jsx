@@ -12,9 +12,8 @@ const Login = () => {
 	const handleLogin = async () => {
 		try {
 			const result = await signInWithPopup(auth, provider);
-			const success = await saveUser(result.user);
-			if (success) navigate("/");
-			else console.log("Nem sikerült a mentés a users-be!");
+			await saveUser(result.user);
+			navigate("/");
 		} catch (error) {
 			console.log(error);
 		}

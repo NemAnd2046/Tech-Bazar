@@ -1,38 +1,37 @@
-import React from "react";
 import { useContext } from "react";
 import { CategContext } from "../context/CategContext";
 import { UserContext } from "../context/UserContext";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
 import { addProduct } from "../api";
 import Swal from "sweetalert2";
+import { uploadImage } from "../utils/cloudinaryUtils";
 
 const AddProduct = () => {
-	const navigate = useNavigate();
-
 	const { categories, conditions } = useContext(CategContext);
-	const { user, isLoggedIn } = useContext(UserContext);
-
-	!isLoggedIn && navigate("/");
+	const { user } = useContext(UserContext);
 
 	const {
 		register,
 		handleSubmit,
 		formState: { errors },
 		reset,
+		resetField,
+		watch,
 	} = useForm();
 
 	const addNewProduct = async (data) => {
-		console.log(data);
+		const imageFile = data.images?.[0];
+		const uploadedImage = imageFile ? await uploadImage(imageFile) : null;
+		console.log(data.images, imageFile, uploadedImage);
 		const newProduct = {
 			...data,
 			uid: user.uid,
-			images: [],
+			images: [uploadedImage],
 		};
 		try {
 			await addProduct(newProduct);
 			console.log("Sikeres hozzáadás");
-      Swal.fire("Sikeres hirdetés feladás!")
+			Swal.fire("Sikeres hirdetés feladás!");
 		} catch (error) {
 			console.log(error);
 			Swal.fire({
@@ -47,6 +46,7 @@ const AddProduct = () => {
 		<div className="mx-auto flex w-full max-w-2xl flex-col items-center px-4 py-8">
 			<h1 className="text-center">Hirdetés feladása</h1>
 			<p className="text-center">Add meg a termék adatait</p>
+
 			<form className="w-full" onSubmit={handleSubmit(addNewProduct)}>
 				<fieldset className="fieldset">
 					<label className="label" htmlFor="title">
@@ -152,14 +152,32 @@ const AddProduct = () => {
 
 				<fieldset className="fieldset">
 					<label className="label" htmlFor="images">
-						Termékképek *
+						Termékképek
 					</label>
-					<div className="w-full border-2 rounded-xl p-8 text-center">
-						Képfeltöltés később Claudinary-val...
+					<div className="flex flex-row h-15 gap-2">
+						<input
+							type="file"
+							className="file-input w-full h-full"
+							id="images"
+							accept="image/*"
+							{...register("images")}
+						/>
+						{watch("images")?.length > 0 && (
+							<button
+								className="btn btn-outline btn-error max-w-30 h-full"
+								type="button"
+								onClick={() => resetField("images")}
+							>
+								Kép törlése
+							</button>
+						)}
 					</div>
+					{errors.images && (
+						<p className="text-sm text-error">{errors.images.message}</p>
+					)}
 				</fieldset>
 
-				<div className="flex flex-wrap justify-center gap-3">
+				<div className="flex flex-wrap justify-center gap-3 p-2">
 					<button
 						className="btn btn-outline btn-secondary"
 						type="button"
