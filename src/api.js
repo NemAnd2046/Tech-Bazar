@@ -4,13 +4,13 @@ import {
 	doc,
 	getDoc,
 	getDocs,
+	onSnapshot,
+	query,
 	serverTimestamp,
 	setDoc,
+	where,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { convertToBase64 } from "./utils/convertToBase64";
-
-export const API_URL = "http://localhost:5000/api";
 
 export const getCategories = async () => {
 	try {
@@ -73,18 +73,29 @@ export const addProduct = async (product) => {
 	}
 };
 
-export const getProducts = async () => {
-	try {
-		const result = await getDocs(collection(db, "products"));
-		if (!result.empty) {
-			const productsList = result.docs.map((doc) => ({
-				id: doc.id,
-				...doc.data(),
-			}));
+export const getProducts = (callback, filter = {}) => {
+	let productsQuery = collection(db, "products");
 
-			return productsList;
-		}
-	} catch (error) {
-		console.log(error);
+	const conditions = [];
+
+	if (filter.categoryId)
+		conditions.push(where("categoryId", "==", filter.categoryId));
+
+	if (filter.searchedTitle) {
+		conditions.push(where("title", ">=", filter.searchedTitle));
+
+		conditions.push(where("title", "<=", filter.searchedTitle));
 	}
+
+	if (conditions.length > 0)
+		productsQuery = query(productsQuery, ...conditions);
+
+	return onSnapshot(productsQuery, (snapshot) => {
+		const productList = snapshot.docs.map((doc) => ({
+			id: doc.id,
+			...doc.data(),
+		}));
+
+		callback(productList);
+	});
 };

@@ -1,38 +1,30 @@
 import axios from "axios";
 import imageCompression from "browser-image-compression";
-import { API_URL } from "../api";
 
-const convertToBase64 = (file) => {
-	return new Promise((resolve, reject) => {
-		const reader = new FileReader();
-		reader.readAsDataURL(file);
-		reader.onload = () => resolve(reader.result);
-		reader.onerror = (error) => reject(error);
-	});
-};
+const api = import.meta.env.VITE_BACKEND_URL;
 
 //feltöltés:
-export const uploadImage = async (file) => {
-	try {
-		const compressed = await imageCompression(file, {
-			maxSizeMB: 1,
-			maxWidthOrHeight: 800,
-			useWebWorker: true,
-		});
+export const uploadImages = async (files) => {
+	const compressed = await Promise.all(
+		files.map((file) =>
+			imageCompression(file, {
+				maxSizeMB: 1,
+				maxWidthOrHeight: 800,
+				useWebWorker: true,
+			}),
+		),
+	);
 
-		const base64 = await convertToBase64(compressed);
-		const res = await axios.post(`${API_URL}/uploadImage`, { image: base64 });
+	const formData = new FormData();
+	compressed.forEach((file) => formData.append("images", file));
+	const res = await axios.post(`${api}/uploadImages`, formData);
 
-		return { url: res.data.url, public_id: res.data.public_id };
-	} catch (error) {
-		console.log("Upload failed:", error);
-		return null;
-	}
+	return res.data.images;
 };
 
 export const deleteImage = async (public_id) => {
 	try {
-		const res = await axios.post(`${API_URL}/deleteImage`, { public_id });
+		const res = await axios.post(`${api}/deleteImage`, { public_id });
 		console.log("Server response: ", res);
 
 		return res.data;

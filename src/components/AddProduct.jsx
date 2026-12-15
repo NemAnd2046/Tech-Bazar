@@ -1,37 +1,41 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { CategContext } from "../context/CategContext";
 import { UserContext } from "../context/UserContext";
 import { useForm } from "react-hook-form";
 import { addProduct } from "../api";
 import Swal from "sweetalert2";
-import { uploadImage } from "../utils/cloudinaryUtils";
+import { uploadImages } from "../utils/cloudinaryUtils";
+import ImageUpload from "./ImageUpload";
 
 const AddProduct = () => {
 	const { categories, conditions } = useContext(CategContext);
 	const { user } = useContext(UserContext);
+
+	const [images, setImages] = useState([]);
 
 	const {
 		register,
 		handleSubmit,
 		formState: { errors },
 		reset,
-		resetField,
-		watch,
 	} = useForm();
 
 	const addNewProduct = async (data) => {
-		const imageFile = data.images?.[0];
-		const uploadedImage = imageFile ? await uploadImage(imageFile) : null;
-		console.log(data.images, imageFile, uploadedImage);
-		const newProduct = {
-			...data,
-			uid: user.uid,
-			images: [uploadedImage],
-		};
+		const imagesToUpload = images;
+		setImages([]);
+
 		try {
+			const uploadedImages =
+				imagesToUpload.length > 0 ? await uploadImages(imagesToUpload) : [];
+			const newProduct = {
+				...data,
+				uid: user.uid,
+				images: uploadedImages,
+			};
 			await addProduct(newProduct);
 			console.log("Sikeres hozzáadás");
 			Swal.fire("Sikeres hirdetés feladás!");
+			reset();
 		} catch (error) {
 			console.log(error);
 			Swal.fire({
@@ -151,27 +155,8 @@ const AddProduct = () => {
 				</fieldset>
 
 				<fieldset className="fieldset">
-					<label className="label" htmlFor="images">
-						Termékképek
-					</label>
-					<div className="flex flex-row h-15 gap-2">
-						<input
-							type="file"
-							className="file-input w-full h-full"
-							id="images"
-							accept="image/*"
-							{...register("images")}
-						/>
-						{watch("images")?.length > 0 && (
-							<button
-								className="btn btn-outline btn-error max-w-30 h-full"
-								type="button"
-								onClick={() => resetField("images")}
-							>
-								Kép törlése
-							</button>
-						)}
-					</div>
+					<label className="label">Termékképek</label>
+					<ImageUpload images={images} setImages={setImages} />
 					{errors.images && (
 						<p className="text-sm text-error">{errors.images.message}</p>
 					)}
@@ -181,7 +166,10 @@ const AddProduct = () => {
 					<button
 						className="btn btn-outline btn-secondary"
 						type="button"
-						onClick={() => reset()}
+						onClick={() => {
+							reset();
+							setImages([]);
+						}}
 					>
 						Űrlap törlése
 					</button>
