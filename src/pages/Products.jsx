@@ -1,7 +1,7 @@
 import { ProductsContext } from "../context/ProductsContext";
 import ProductCard from "../components/ProductCard";
 import Filter from "../components/Filter";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import SearchBar from "../components/SearchBar";
 
 const Products = () => {

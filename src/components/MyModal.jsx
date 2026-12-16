@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useContext } from "react";
 import { UserContext } from "../context/UserContext";
 import { CategContext } from "../context/CategContext";
@@ -9,12 +9,14 @@ import {
 	MdOutlineEmail,
 	MdPersonOutline,
 } from "react-icons/md";
+import { getSellerData } from "../api";
 
 const MyModal = ({ data, setIsOpen }) => {
-	const { user, isLoggedIn } = useContext(UserContext);
+	const { isLoggedIn } = useContext(UserContext);
 	const { conditions } = useContext(CategContext);
 
 	const [showContact, setShowContact] = useState(false);
+	const [sellerData, setSellerData] = useState(null);
 	const [imageIndex, setImageIndex] = useState(0);
 
 	const navigate = useNavigate();
@@ -30,6 +32,16 @@ const MyModal = ({ data, setIsOpen }) => {
 			(currentIndex) =>
 				(currentIndex + direction + images.length) % images.length,
 		);
+	};
+
+	const handleContactClick = async () => {
+		try {
+			const userData = await getSellerData(data.uid);
+			setSellerData(userData);
+			setShowContact(true);
+		} catch (error) {
+			console.error("Failed to load seller data:", error);
+		}
 	};
 
 	return (
@@ -79,24 +91,25 @@ const MyModal = ({ data, setIsOpen }) => {
 				<p className="py-4">{data.desc}</p>
 				<div className="mt-4 flex flex-col items-center">
 					{!showContact ? (
-						<button
-							className="btn btn-primary"
-							onClick={() => setShowContact(true)}
-						>
+						<button className="btn btn-primary" onClick={handleContactClick}>
 							Kapcsolatfelvétel
 						</button>
 					) : isLoggedIn ? (
-						<div className="rounded-box border border-base-300 p-3 text-sm">
-							<p className="mb-1 text-xs">Az eladó adatai:</p>
-							<p className="flex items-center gap-2 font-semibold">
-								<MdOutlineEmail aria-hidden="true" />
-								{user.email}
-							</p>
-							<p className="flex items-center gap-2 font-semibold">
-								<MdPersonOutline aria-hidden="true" />
-								{user.displayName}
-							</p>
-						</div>
+						sellerData ? (
+							<div className="rounded-box border border-base-300 p-3 text-sm">
+								<p className="mb-1 text-xs">Az eladó adatai:</p>
+								<p className="flex items-center gap-2 font-semibold">
+									<MdOutlineEmail aria-hidden="true" />
+									{sellerData.email}
+								</p>
+								<p className="flex items-center gap-2 font-semibold">
+									<MdPersonOutline aria-hidden="true" />
+									{sellerData.name}
+								</p>
+							</div>
+						) : (
+							<p>Az eladó adatai nem érhetők el.</p>
+						)
 					) : (
 						navigate("/login")
 					)}

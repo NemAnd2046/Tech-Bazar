@@ -98,3 +98,12 @@ export const getProducts = (callback, filter = {}) => {
 		callback(filteredProducts);
 	});
 };
+
+export const getSellerData = async (uid) => {
+	if (!uid) {
+		throw new Error("A product owner UID is required to fetch user data.");
+	}
+
+	const userSnapshot = await getDoc(doc(db, "users", uid));
+	return userSnapshot.exists() ? userSnapshot.data() : null;
+};
