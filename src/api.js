@@ -81,12 +81,6 @@ export const getProducts = (callback, filter = {}) => {
 	if (filter.categoryId)
 		conditions.push(where("categoryId", "==", filter.categoryId));
 
-	if (filter.searchedTitle) {
-		conditions.push(where("title", ">=", filter.searchedTitle));
-
-		conditions.push(where("title", "<=", filter.searchedTitle));
-	}
-
 	if (conditions.length > 0)
 		productsQuery = query(productsQuery, ...conditions);
 
@@ -95,7 +89,12 @@ export const getProducts = (callback, filter = {}) => {
 			id: doc.id,
 			...doc.data(),
 		}));
+		const filteredProducts = filter.searchedTitle
+			? productList.filter((product) =>
+					product.title?.toLowerCase().includes(filter.searchedTitle),
+				)
+			: productList;
 
-		callback(productList);
+		callback(filteredProducts);
 	});
 };

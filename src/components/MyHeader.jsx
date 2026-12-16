@@ -3,9 +3,11 @@ import { MdLogin, MdLogout } from "react-icons/md";
 import { GrTechnology } from "react-icons/gr";
 import { UserContext } from "../context/UserContext";
 import { useContext } from "react";
+import { ProductsContext } from "../context/ProductsContext";
 
 const MyHeader = () => {
 	const { user, logoutUser, isLoggedIn } = useContext(UserContext);
+	const { setSelectedCategory } = useContext(ProductsContext);
 
 	const navigate = useNavigate();
 
@@ -26,7 +28,11 @@ const MyHeader = () => {
 				<NavLink className={navLinkClass} to="/">
 					Kezdőlap
 				</NavLink>
-				<NavLink className={navLinkClass} to="/products">
+				<NavLink
+					className={navLinkClass}
+					to="/products"
+					onClick={() => setSelectedCategory("all")}
+				>
 					Termékek
 				</NavLink>
 				{isLoggedIn ? (

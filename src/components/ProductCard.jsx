@@ -7,6 +7,11 @@ const ProductCard = ({ data }) => {
 	const { categories } = useContext(CategContext);
 	const [isOpen, setIsOpen] = useState(false);
 
+	data = {
+		category: categories?.find((c) => c.id == data.categoryId).name,
+		...data,
+	};
+
 	return (
 		<>
 			<div className="card bg-base-100 w-full shadow-sm p-4">
@@ -15,7 +20,7 @@ const ProductCard = ({ data }) => {
 				</figure>
 				<div className="card-body items-center text-center">
 					<h2 className="card-title">{data.title}</h2>
-					<span>{categories?.find((c) => c.id == data.categoryId).name}</span>
+					<span>{data.category}</span>
 					<span>{data.price} Ft</span>
 				</div>
 				<div className="w-full flex justify-end">

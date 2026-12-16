@@ -1,11 +1,19 @@
 import { ProductsContext } from "../context/ProductsContext";
 import ProductCard from "../components/ProductCard";
 import Filter from "../components/Filter";
-import { useContext } from "react";
+import { useContext, useState } from "react";
+import SearchBar from "../components/SearchBar";
 
 const Products = () => {
-	const { products, selectedCategory, setSelectedCategory } =
-		useContext(ProductsContext);
+	const {
+		products,
+		searchText,
+		setSearchText,
+		selectedCategory,
+		setSelectedCategory,
+	} = useContext(ProductsContext);
+
+	const handleSearch = () => {};
 
 	return (
 		<div className="flex justify-center w-full">
@@ -13,6 +21,12 @@ const Products = () => {
 				<Filter
 					selectedCategory={selectedCategory}
 					onCategoryChange={setSelectedCategory}
+				/>
+
+				<SearchBar
+					searchText={searchText}
+					setSearchText={setSearchText}
+					handleSearch={handleSearch}
 				/>
 				{products.length > 0 ? (
 					<div className="grid grid-cols-1 gap-4 min-[660px]:grid-cols-2 min-[1150px]:grid-cols-3">

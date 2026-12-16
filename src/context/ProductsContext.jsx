@@ -7,6 +7,7 @@ export const ProductsContext = createContext();
 export const ProductsProvider = ({ children }) => {
 	const [products, setProducts] = useState([]);
 	const [selectedCategory, setSelectedCategory] = useState("all");
+	const [searchText, setSearchText] = useState("");
 
 	const changeSelectedCategory = (categoryId) => {
 		setProducts([]);
@@ -16,9 +17,10 @@ export const ProductsProvider = ({ children }) => {
 	useEffect(() => {
 		const unsubscribe = getProducts(setProducts, {
 			categoryId: selectedCategory === "all" ? null : selectedCategory,
+			searchedTitle: searchText === "" ? null : searchText.toLowerCase(),
 		});
 		return () => unsubscribe();
-	}, [selectedCategory]);
+	}, [selectedCategory, searchText]);
 
 	return (
 		<ProductsContext.Provider
@@ -26,6 +28,8 @@ export const ProductsProvider = ({ children }) => {
 				products,
 				selectedCategory,
 				setSelectedCategory: changeSelectedCategory,
+				searchText,
+				setSearchText,
 			}}
 		>
 			{children}

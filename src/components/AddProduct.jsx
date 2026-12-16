@@ -29,6 +29,7 @@ const AddProduct = () => {
 				imagesToUpload.length > 0 ? await uploadImages(imagesToUpload) : [];
 			const newProduct = {
 				...data,
+				title_lowerCase: data.title.toLowerCase(),
 				uid: user.uid,
 				images: uploadedImages,
 			};
