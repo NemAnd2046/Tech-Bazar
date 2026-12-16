@@ -3,19 +3,33 @@ import { useContext } from "react";
 import { UserContext } from "../context/UserContext";
 import { CategContext } from "../context/CategContext";
 import { useNavigate } from "react-router";
-import { MdOutlineEmail, MdPersonOutline } from "react-icons/md";
+import {
+	MdChevronLeft,
+	MdChevronRight,
+	MdOutlineEmail,
+	MdPersonOutline,
+} from "react-icons/md";
 
 const MyModal = ({ data, setIsOpen }) => {
 	const { user, isLoggedIn } = useContext(UserContext);
 	const { conditions } = useContext(CategContext);
 
 	const [showContact, setShowContact] = useState(false);
+	const [imageIndex, setImageIndex] = useState(0);
 
 	const navigate = useNavigate();
 
 	data = {
 		condition: conditions.find((c) => c.id == data.conditionId).name,
 		...data,
+	};
+	const images = data.images ?? [];
+
+	const changeImage = (direction) => {
+		setImageIndex(
+			(currentIndex) =>
+				(currentIndex + direction + images.length) % images.length,
+		);
 	};
 
 	return (
@@ -29,7 +43,33 @@ const MyModal = ({ data, setIsOpen }) => {
 			className="modal modal-bottom sm:modal-middle"
 		>
 			<div className="modal-box">
-				<img src={data.images[0].url} alt={data.title} />
+				<div className="relative flex items-center justify-center">
+					<img
+						src={images[imageIndex]?.url ?? "ImagePlaceholder.png"}
+						alt={data.title}
+						className="max-h-96 w-full object-contain"
+					/>
+					{images.length > 1 && (
+						<>
+							<button
+								type="button"
+								aria-label="Előző kép"
+								className="btn btn-circle btn-sm absolute left-2 top-1/2 -translate-y-1/2"
+								onClick={() => changeImage(-1)}
+							>
+								<MdChevronLeft aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								aria-label="Következő kép"
+								className="btn btn-circle btn-sm absolute right-2 top-1/2 -translate-y-1/2"
+								onClick={() => changeImage(1)}
+							>
+								<MdChevronRight aria-hidden="true" />
+							</button>
+						</>
+					)}
+				</div>
 				<h3 className="py-4 font-bold text-xl">{data.title}</h3>
 				<div className="flex justify-around gap-4">
 					<span>Kategória: {data.category}</span>
